@@ -24,6 +24,36 @@ from urllib.parse import urlparse, parse_qs
 
 
 # --------------------------------------------------------------------------- #
+#                               Authentication                                #
+# --------------------------------------------------------------------------- #
+_REPO_ROOT = Path(__file__).resolve().parents[2]
+
+
+def _find_cookie_file() -> Optional[str]:
+    """Locate a Netscape-format cookies file for yt-dlp.
+
+    Order: ``YT_COOKIES_FILE`` env var, ``./cookies.txt`` (CWD), repo-root cookies.txt.
+    """
+    candidates = [
+        os.environ.get("YT_COOKIES_FILE"),
+        os.path.join(os.getcwd(), "cookies.txt"),
+        str(_REPO_ROOT / "cookies.txt"),
+    ]
+    for c in candidates:
+        if c and os.path.isfile(c):
+            return os.path.abspath(c)
+    return None
+
+
+def _with_auth(opts: Dict[str, Any]) -> Dict[str, Any]:
+    """Add cookie authentication to yt-dlp options when a cookie file exists."""
+    cookie = _find_cookie_file()
+    if cookie:
+        opts["cookiefile"] = cookie
+    return opts
+
+
+# --------------------------------------------------------------------------- #
 #                              Channel enumeration                            #
 # --------------------------------------------------------------------------- #
 def normalize_channel_url(channel: str) -> str:
@@ -60,7 +90,7 @@ def list_channel_videos(channel: str, limit: Optional[int] = None) -> List[Dict[
     if limit:
         ydl_opts["playlistend"] = limit
 
-    with yt_dlp.YoutubeDL(ydl_opts) as ydl:
+    with yt_dlp.YoutubeDL(_with_auth(ydl_opts)) as ydl:
         info = ydl.extract_info(listing_url, download=False)
 
     entries = _flatten_entries(info)
@@ -131,7 +161,7 @@ def download_transcript(
             "quiet": True,
             "ignoreerrors": True,
         }
-        with yt_dlp.YoutubeDL(ydl_opts) as ydl:
+        with yt_dlp.YoutubeDL(_with_auth(ydl_opts)) as ydl:
             info = ydl.extract_info(video_url, download=True)
         if info and info.get("id"):
             video_id = info["id"]
@@ -225,7 +255,7 @@ def transcribe_with_whisper(
             "quiet": False,
             "ignoreerrors": True,
         }
-        with yt_dlp.YoutubeDL(ydl_opts) as ydl:
+        with yt_dlp.YoutubeDL(_with_auth(ydl_opts)) as ydl:
             info = ydl.extract_info(video_url, download=True)
         if not info:
             print("    [whisper] audio download returned no info", flush=True)

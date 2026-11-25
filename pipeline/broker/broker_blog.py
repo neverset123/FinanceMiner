@@ -52,7 +52,8 @@ def fetch_episodes_from_docstore(
     for meta in docstore.values():
         if not isinstance(meta, dict):
             continue
-        ep_id = meta.get("episode_id")
+        # Podcast docstores use "episode_id"; YouTube docstores use "video_id".
+        ep_id = meta.get("episode_id") or meta.get("video_id")
         if not ep_id:
             continue
         if user_id and meta.get("user_id") != user_id:
