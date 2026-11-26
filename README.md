@@ -5,5 +5,6 @@
 4. https://github.com/TraderAlice/OpenAlice
 5. https://github.com/PandaAI-Tech/panda_factor
 6. https://github.com/TauricResearch/TradingAgents
+7. UI Design: https://github.com/chuanqisun/spaceship
 
 
