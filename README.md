@@ -6,5 +6,6 @@
 5. https://github.com/PandaAI-Tech/panda_factor
 6. https://github.com/TauricResearch/TradingAgents
 7. UI Design: https://github.com/chuanqisun/spaceship
+8. video design:https://support.craft.do/zh-Hans/write-and-edit/media
 
 
